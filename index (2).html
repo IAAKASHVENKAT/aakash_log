@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aakash's Travel Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8eef6;--ink:#10213a;--muted:#5d6e88;--card:#fff;--line:#cfd9e8;--accent:#1b5cff}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a2c;--ink:#e8eef8;--muted:#93a4c0;--card:#17253d;--line:#2a3b5a;--accent:#6b97ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif}
+h1,h2,.brand{font-family:"Bricolage Grotesque",sans-serif;letter-spacing:-.02em}
+nav{display:flex;gap:6px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+nav .brand{font-weight:800;font-size:18px;margin-right:auto}
+nav button{border:0;background:none;color:var(--muted);font:500 15px "DM Sans";padding:8px 14px;border-radius:99px;cursor:pointer}
+nav button.on{background:var(--ink);color:var(--bg)}
+main{max-width:1100px;margin:0 auto;padding:24px 20px 80px}
+.page{display:none}.page.on{display:block}
+/* home */
+.hero{padding:56px 0 24px}
+.hero h1{font-size:clamp(44px,12vw,120px);line-height:.95;margin:0;font-weight:800}
+.hero p{color:var(--muted);font-size:18px;max-width:460px;margin:18px 0 28px}
+.go{display:flex;gap:12px;flex-wrap:wrap}
+.go button,.btn{border:0;background:var(--accent);color:#fff;font:700 15px "DM Sans";padding:12px 22px;border-radius:12px;cursor:pointer}
+.go button.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:28px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.stat b{display:block;font:800 34px "Bricolage Grotesque";line-height:1.1}
+.stat span{color:var(--muted);font-size:14px}
+/* form */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:18px 0}
+.card h2{margin:0 0 12px;font-size:20px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+input,select{font:16px "DM Sans";padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.dur{display:flex;gap:6px}
+form .wide{grid-column:1/-1}
+/* table */
+.wrap{overflow-x:auto;border-radius:16px;border:1px solid var(--line);background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:860px}
+th{text-align:left;font-size:13px;color:var(--muted);font-weight:500;padding:12px 14px;border-bottom:1px solid var(--line)}
+td{padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr.f{background:color-mix(in srgb,var(--c) 16%,var(--card));box-shadow:inset 6px 0 0 var(--c)}
+tr.f td:first-child{padding-left:20px;font-weight:700}
+.code{font:800 18px "Bricolage Grotesque"}
+.del{border:1px solid var(--line);background:var(--card);color:#c62828;border-radius:8px;padding:6px 10px;cursor:pointer;font:500 13px "DM Sans"}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.status{font-size:13px;color:var(--muted);margin:8px 0}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#2fa84f}
+.dot.local{background:#e0a100}
+.totals{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.totals .stat{flex:1;min-width:180px}
+.soon{padding:60px 0;color:var(--muted)}
+</style>
+</head>
+<body>
+<nav>
+  <span class="brand">Aakash’s log</span>
+  <button data-p="home" class="on">Home</button>
+  <button data-p="flights">Flights</button>
+  <button data-p="trips">Trips</button>
+</nav>
+
+<main>
+<!-- HOME -->
+<section id="home" class="page on">
+  <div class="hero">
+    <h1>Hi Aakash.</h1>
+    <p>Every flight you’ve taken and every place you’ve been, kept in one spot.</p>
+    <div class="go">
+      <button onclick="show('flights')">Open flights</button>
+      <button class="alt" onclick="show('trips')">Open trips</button>
+    </div>
+  </div>
+  <div class="stats" id="homeStats"></div>
+</section>
+
+<!-- FLIGHTS -->
+<section id="flights" class="page">
+  <h1 style="margin:8px 0 0;font-size:40px">Flights</h1>
+  <div class="status" id="status"></div>
+
+  <div class="card">
+    <h2>Add a flight</h2>
+    <form id="form">
+      <label>Flight number<input name="no" placeholder="6E 1234" required></label>
+      <label>Airline
+        <select name="airline" id="airlineSel"></select>
+      </label>
+      <label>From (airport code)<input name="from" placeholder="AUH" maxlength="4" required></label>
+      <label>To (airport code)<input name="to" placeholder="DEL" maxlength="4" required></label>
+      <label>Date<input type="date" name="date" required></label>
+      <label>Departure time<input type="time" name="dep" required></label>
+      <label>Arrival time<input type="time" name="arr" required></label>
+      <label>Flight duration
+        <div class="dur"><input type="number" name="h" min="0" max="30" placeholder="hrs" required><input type="number" name="m" min="0" max="59" placeholder="min" value="0"></div>
+      </label>
+      <label class="wide">Co-passengers (optional)<input name="co" placeholder="Names, separated by commas"></label>
+      <div class="wide"><button class="btn" type="submit">Save flight</button></div>
+    </form>
+  </div>
+
+  <div class="wrap">
+    <table>
+      <thead><tr><th>Flight</th><th>Airline</th><th>From</th><th>To</th><th>Date</th><th>Dep</th><th>Arr</th><th>Duration</th><th>Co-passengers</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <div class="totals">
+    <div class="stat"><b id="tHours">0</b><span>total hours flown</span></div>
+    <div class="stat"><b id="tAir">0</b><span>different airports visited</span></div>
+    <div class="stat"><b id="tCount">0</b><span>flights taken</span></div>
+  </div>
+</section>
+
+<!-- TRIPS -->
+<section id="trips" class="page">
+  <h1 style="margin:8px 0 0;font-size:40px">Trips</h1>
+  <div class="soon">Coming next. Flights first.</div>
+</section>
+</main>
+
+<script type="module">
+/* ============================================================
+   STEP 1: paste your Firebase config below to sync phone + laptop.
+   Until you do, the site saves only inside this browser.
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "AIzaSyD9YCMTYsjfilIPvGOS1dJThqerPZaHSBs",
+  authDomain: "aakash-travel-log.firebaseapp.com",
+  projectId: "aakash-travel-log",
+  storageBucket: "aakash-travel-log.firebasestorage.app",
+  messagingSenderId: "995791270477",
+  appId: "1:995791270477:web:64ac751247bb602d112204"
+};
+
+
+
+const AIRLINES = {
+  "IndiGo":"#2b3a9f","Etihad":"#b8892b","Emirates":"#d71921","Air India":"#e8472b",
+  "Qatar Airways":"#7a1c4b","Air Arabia":"#e4002b","flydubai":"#f26b21","Akasa Air":"#f26122",
+  "SpiceJet":"#f5a300","Vistara":"#5b2a59","Other":"#7b8794"
+};
+const $ = s => document.querySelector(s);
+$("#airlineSel").innerHTML = Object.keys(AIRLINES).map(a=>`<option>${a}</option>`).join("");
+
+/* ---------- navigation ---------- */
+window.show = p => {
+  document.querySelectorAll(".page").forEach(e=>e.classList.toggle("on",e.id===p));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));
+  history.replaceState(null,"","#"+p); scrollTo(0,0);
+};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.p));
+if(location.hash) show(location.hash.slice(1) in {home:1,flights:1,trips:1} ? location.hash.slice(1) : "home");
+
+/* ---------- storage layer (Firebase if configured, else localStorage) ---------- */
+let flights = [];
+let db = null, api = {};
+const useCloud = !!firebaseConfig.projectId;
+
+async function init(){
+  if(useCloud){
+    try{
+      const base="https://www.gstatic.com/firebasejs/10.12.2/";
+      const {initializeApp} = await import(base+"firebase-app.js");
+      const fs = await import(base+"firebase-firestore.js");
+      db = fs.getFirestore(initializeApp(firebaseConfig));
+      const col = fs.collection(db,"flights");
+      api.add = f => fs.addDoc(col,f);
+      api.del = id => fs.deleteDoc(fs.doc(db,"flights",id));
+      fs.onSnapshot(col, snap=>{
+        flights = snap.docs.map(d=>({id:d.id,...d.data()}));
+        render();
+      }, err=>{ $("#status").textContent="Cloud error: "+err.message; });
+      setStatus(true); return;
+    }catch(e){ console.error(e); }
+  }
+  // local fallback
+  const load=()=>{ try{return JSON.parse(localStorage.getItem("flights")||"[]")}catch{return[]} };
+  const save=()=>{ try{localStorage.setItem("flights",JSON.stringify(flights))}catch{} };
+  flights = load();
+  api.add = async f => { flights.push({id:crypto.randomUUID(),...f}); save(); render(); };
+  api.del = async id => { flights = flights.filter(x=>x.id!==id); save(); render(); };
+  setStatus(false); render();
+}
+function setStatus(cloud){
+  $("#status").innerHTML = cloud
+    ? '<span class="dot"></span>Synced across your devices'
+    : '<span class="dot local"></span>Saving on this device only. Add your Firebase config to sync phone and laptop.';
+}
+
+/* ---------- render ---------- */
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mins = f => (+f.h||0)*60+(+f.m||0);
+const fmtDate = d => new Date(d+"T00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+
+function render(){
+  const list = [...flights].sort((a,b)=>(a.date+a.dep).localeCompare(b.date+b.dep));
+  $("#rows").innerHTML = list.length ? list.map(f=>`
+    <tr class="f" style="--c:${AIRLINES[f.airline]||AIRLINES.Other}">
+      <td>${esc(f.no)}</td><td>${esc(f.airline)}</td>
+      <td class="code">${esc(f.from)}</td><td class="code">${esc(f.to)}</td>
+      <td>${fmtDate(f.date)}</td><td>${esc(f.dep)}</td><td>${esc(f.arr)}</td>
+      <td>${f.h}h ${String(f.m||0).padStart(2,"0")}m</td>
+      <td>${esc(f.co)||"-"}</td>
+      <td><button class="del" data-id="${f.id}">Delete</button></td>
+    </tr>`).join("") : `<tr><td colspan="10" class="empty">No flights yet. Add your first one above.</td></tr>`;
+
+  const total = list.reduce((s,f)=>s+mins(f),0);
+  const hrs = (total/60).toFixed(1).replace(/\.0$/,"");
+  const airports = new Set(list.flatMap(f=>[f.from,f.to]));
+  $("#tHours").textContent = hrs;
+  $("#tAir").textContent = airports.size;
+  $("#tCount").textContent = list.length;
+  $("#homeStats").innerHTML = `
+    <div class="stat"><b>${list.length}</b><span>flights</span></div>
+    <div class="stat"><b>${hrs}</b><span>hours in the air</span></div>
+    <div class="stat"><b>${airports.size}</b><span>airports</span></div>`;
+}
+
+/* ---------- actions ---------- */
+$("#form").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(e.target));
+  d.from = d.from.trim().toUpperCase(); d.to = d.to.trim().toUpperCase();
+  d.no = d.no.trim().toUpperCase(); d.h = +d.h; d.m = +d.m||0;
+  await api.add(d);
+  e.target.reset(); e.target.m.value = 0;
+});
+$("#rows").addEventListener("click", e=>{
+  const id = e.target.dataset?.id;
+  if(id && confirm("Delete this flight?")) api.del(id);
+});
+
+init();
+</script>
+</body>
+</html>
