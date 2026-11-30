@@ -140,10 +140,52 @@ const firebaseConfig = {
 
 
 const AIRLINES = {
-  "IndiGo":"#2b3a9f","Etihad":"#b8892b","Emirates":"#d71921","Air India":"#e8472b",
-  "Qatar Airways":"#7a1c4b","Air Arabia":"#e4002b","flydubai":"#f26b21","Akasa Air":"#f26122",
-  "SpiceJet":"#f5a300","Vistara":"#5b2a59","Other":"#7b8794"
+  "IndiGo": "#1B3281",
+  "Etihad": "#BD9A5F",
+  "Emirates": "#D71920",
+  "Air India": "#C8102E",
+  "Qatar Airways": "#5C0632",
+  "Air Arabia": "#E30613",
+  "flydubai": "#F58220",
+  "Akasa Air": "#6B1E5B",
+  "SpiceJet": "#E31E24",
+  "Vistara": "#4B1F5E",
+
+  // Southeast Asian airlines
+  "Batik Air": "#C8102E",
+  "Batik Air Malaysia": "#C8102E",
+  "Nok Air": "#F5C400",
+  "VietJet Air": "#E31E26",
+  "Thai Airways": "#5B2C83",
+  "Thai AirAsia": "#E31E26",
+  "AirAsia": "#E31E26",
+  "Malaysia Airlines": "#003B70",
+  "Singapore Airlines": "#003D7C",
+  "Scoot": "#F5C400",
+  "Vietnam Airlines": "#006B54",
+  "Garuda Indonesia": "#0072BC",
+  "Indonesian AirAsia": "#E31E26",
+  "Philippine Airlines": "#0038A8",
+  "Cebu Pacific": "#F5D000",
+  "Myanmar Airways": "#E31E26",
+  "SriLankan Airlines": "#003B70",
+
+  // Other international airlines
+  "Oman Air": "#A68A5B",
+  "Gulf Air": "#C5A15B",
+  "Saudia": "#006C35",
+  "Kuwait Airways": "#007A53",
+  "Turkish Airlines": "#C8102E",
+  "Lufthansa": "#05164D",
+  "British Airways": "#075AAA",
+  "Air France": "#002157",
+  "KLM": "#00A1DE",
+  "Qantas": "#E4002B",
+  "Qatar Executive": "#5C0632",
+
+  "Other": "#808B98"
 };
+  
 const $ = s => document.querySelector(s);
 $("#airlineSel").innerHTML = Object.keys(AIRLINES).map(a=>`<option>${a}</option>`).join("");
 
