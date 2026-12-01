@@ -54,6 +54,10 @@ tr.f td:first-child{padding-left:20px;font-weight:700}
 .totals{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
 .totals .stat{flex:1;min-width:180px}
 .soon{padding:60px 0;color:var(--muted)}
+/* airline breakdown */
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:99px;border:1px solid var(--line);background:color-mix(in srgb,var(--c) 14%,var(--card));box-shadow:inset 5px 0 0 var(--c)}
+.chip .n{background:var(--c);color:#fff;font:800 15px "Bricolage Grotesque";min-width:30px;height:30px;border-radius:99px;display:grid;place-items:center;padding:0 8px}
 </style>
 </head>
 <body>
@@ -69,7 +73,7 @@ tr.f td:first-child{padding-left:20px;font-weight:700}
 <section id="home" class="page on">
   <div class="hero">
     <h1>Hi Aakash.</h1>
-    <p>Every flight you’ve taken and every place you’ve been, kept in one spot(Since 2023).</p>
+    <p>Every flight you’ve taken and every place you’ve been, kept in one spot (since 2023).</p>
     <div class="go">
       <button onclick="show('flights')">Open flights</button>
       <button class="alt" onclick="show('trips')">Open trips</button>
@@ -83,20 +87,23 @@ tr.f td:first-child{padding-left:20px;font-weight:700}
   <h1 style="margin:8px 0 0;font-size:40px">Flights</h1>
   <div class="status" id="status"></div>
 
-  
-
   <div class="wrap">
     <table>
       <thead><tr><th>Flight</th><th>Airline</th><th>From</th><th>To</th><th>Date</th><th>Dep</th><th>Arr</th><th>Duration</th><th>Co-passengers</th><th></th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
-
-    
   </div>
+
   <div class="totals">
     <div class="stat"><b id="tHours">0</b><span>total hours flown</span></div>
     <div class="stat"><b id="tAir">0</b><span>different airports visited</span></div>
+    <div class="stat"><b id="tAl">0</b><span>different airlines flown</span></div>
     <div class="stat"><b id="tCount">0</b><span>flights taken</span></div>
+  </div>
+
+  <div class="card">
+    <h2>Flights by airline</h2>
+    <div class="chips" id="airlineCounts"></div>
   </div>
 
   <div class="card">
@@ -118,7 +125,6 @@ tr.f td:first-child{padding-left:20px;font-weight:700}
       <div class="wide"><button class="btn" type="submit">Save flight</button></div>
     </form>
   </div>
-  
 </section>
 
 <!-- TRIPS -->
@@ -130,8 +136,7 @@ tr.f td:first-child{padding-left:20px;font-weight:700}
 
 <script type="module">
 /* ============================================================
-   STEP 1: paste your Firebase config below to sync phone + laptop.
-   Until you do, the site saves only inside this browser.
+   Firebase config (syncs phone + laptop)
    ============================================================ */
 const firebaseConfig = {
   apiKey: "AIzaSyD9YCMTYsjfilIPvGOS1dJThqerPZaHSBs",
@@ -141,8 +146,6 @@ const firebaseConfig = {
   messagingSenderId: "995791270477",
   appId: "1:995791270477:web:64ac751247bb602d112204"
 };
-
-
 
 const AIRLINES = {
   "IndiGo": "#1B3281",
@@ -190,7 +193,7 @@ const AIRLINES = {
 
   "Other": "#808B98"
 };
-  
+
 const $ = s => document.querySelector(s);
 $("#airlineSel").innerHTML = Object.keys(AIRLINES).map(a=>`<option>${a}</option>`).join("");
 
@@ -254,18 +257,29 @@ function render(){
       <td>${f.h}h ${String(f.m||0).padStart(2,"0")}m</td>
       <td>${esc(f.co)||"-"}</td>
       <td><button class="del" data-id="${f.id}">Delete</button></td>
-    </tr>`).join("") : `<tr><td colspan="10" class="empty">No flights yet. Add your first one above.</td></tr>`;
+    </tr>`).join("") : `<tr><td colspan="10" class="empty">No flights yet. Add your first one below.</td></tr>`;
 
   const total = list.reduce((s,f)=>s+mins(f),0);
   const hrs = (total/60).toFixed(1).replace(/\.0$/,"");
   const airports = new Set(list.flatMap(f=>[f.from,f.to]));
+
+  // airline counts, highest first
+  const counts = {};
+  list.forEach(f=>{ counts[f.airline] = (counts[f.airline]||0)+1; });
+  const byAirline = Object.entries(counts).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+
   $("#tHours").textContent = hrs;
   $("#tAir").textContent = airports.size;
+  $("#tAl").textContent = byAirline.length;
   $("#tCount").textContent = list.length;
+  $("#airlineCounts").innerHTML = byAirline.length
+    ? byAirline.map(([a,n])=>`<div class="chip" style="--c:${AIRLINES[a]||AIRLINES.Other}">${esc(a)}<span class="n">${n}</span></div>`).join("")
+    : '<span style="color:var(--muted)">No flights yet.</span>';
   $("#homeStats").innerHTML = `
     <div class="stat"><b>${list.length}</b><span>flights</span></div>
     <div class="stat"><b>${hrs}</b><span>hours in the air</span></div>
-    <div class="stat"><b>${airports.size}</b><span>airports</span></div>`;
+    <div class="stat"><b>${airports.size}</b><span>airports</span></div>
+    <div class="stat"><b>${byAirline.length}</b><span>airlines</span></div>`;
 }
 
 /* ---------- actions ---------- */
